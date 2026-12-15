@@ -4,6 +4,7 @@ import Stream from "stream"; // "node:stream"
 import { Open } from "../index.js";
 
 const version = +process.version.replace("v", "").split(".")[0];
+const isCommonJS = typeof require === "function";
 
 function createS3ClientMock(buffer) {
   return {
@@ -34,13 +35,22 @@ function createS3ClientMock(buffer) {
 
 test(
   "get content of a single file entry out of a zip",
-  { skip: version < 16 },
+  { skip: version < 16 && !isCommonJS },
   function (t) {
     const archive = "./testData/compressed-standard/archive.zip";
     const buffer = fs.readFileSync(archive);
     const client = createS3ClientMock(buffer);
 
-    return Open.s3_v3(client, {
+    // Node 10 cannot parse the SDK. In the CommonJS suite, stub only the
+    // command constructors used by the mock client, not the S3 adapter.
+    const open = version < 16 ? t.mock("../index.js", {
+      "@aws-sdk/client-s3": {
+        HeadObjectCommand: function HeadObjectCommand(input) { this.input = input; },
+        GetObjectCommand: function GetObjectCommand(input) { this.input = input; },
+      },
+    }).Open : Open;
+
+    return open.s3_v3(client, {
       Bucket: "test",
       Key: "archive.zip",
     }).then(function (d) {
