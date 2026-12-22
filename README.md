@@ -244,9 +244,9 @@ Additionally you can call `.autodrain().promise()` to get the promisified versio
 
 ```js
 // If you want to handle autodrain errors you can either:
-entry.autodrain().catch(e => handleError);
+entry.autodrain().promise().catch(handleError);
 // or
-entry.autodrain().on('error' => handleError);
+entry.autodrain().on('error', handleError);
 ```
 
 Here is a quick example:
