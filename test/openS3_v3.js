@@ -5,9 +5,10 @@ import { Open } from "../index.js";
 
 const version = +process.version.replace("v", "").split(".")[0];
 
-function createS3ClientMock(buffer) {
+function createS3ClientMock(buffer, checkInput) {
   return {
     send: async function(command) {
+      if (checkInput) checkInput(command.input);
       if (command.constructor.name == "HeadObjectCommand") {
         return {
           ContentLength: buffer.length,
@@ -54,5 +55,23 @@ test(
         t.end();
       });
     });
+  }
+);
+
+test(
+  "use the requested S3 version for the directory and entry data",
+  { skip: version < 16 },
+  async function (t) {
+    const buffer = fs.readFileSync("./testData/compressed-standard/archive.zip");
+    const client = createS3ClientMock(buffer, function (input) {
+      t.equal(input.VersionId, "version-123", input.Range || "HeadObject");
+    });
+    const directory = await Open.s3_v3(client, {
+      Bucket: "test",
+      Key: "archive.zip",
+      VersionId: "version-123",
+    });
+    const file = directory.files.find(file => file.path === "file.txt");
+    await file.buffer();
   }
 );
