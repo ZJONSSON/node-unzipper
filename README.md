@@ -113,7 +113,7 @@ async function getFile(req, res, next) {
 
 ### Open.s3([aws-sdk], [params], [options])
 
-This function will return a Promise to the central directory information from a zipfile on S3.  Range-headers are used to avoid reading the whole file.    Unzipper does not ship with with the aws-sdk so you have to provide an instantiated client as first arguments.    The params object requires `Bucket` and `Key` to fetch the correct file.
+This function will return a Promise to the central directory information from a zipfile on S3.  Range-headers are used to avoid reading the whole file.    Unzipper does not ship with with the aws-sdk so you have to provide an instantiated client as first arguments.    The params object requires `Bucket` and `Key` to fetch the correct file. With `Open.s3_v3`, include `VersionId` in `params` to read a specific version of the ZIP file.
 
 Example:
 
