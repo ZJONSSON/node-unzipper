@@ -5,7 +5,7 @@ import { Open } from "../index.js";
 
 const version = +process.version.replace("v", "").split(".")[0];
 
-function createS3ClientMock(buffer, checkInput) {
+function createS3ClientMock(buffer, checkInput = () => {}) {
   return {
     send: async function(command) {
       checkInput(command.input);
@@ -39,7 +39,7 @@ test(
   function (t) {
     const archive = "./testData/compressed-standard/archive.zip";
     const buffer = fs.readFileSync(archive);
-    const client = createS3ClientMock(buffer, () => {});
+    const client = createS3ClientMock(buffer);
 
     return Open.s3_v3(client, {
       Bucket: "test",
