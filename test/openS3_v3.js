@@ -64,7 +64,7 @@ test(
   async function (t) {
     const buffer = fs.readFileSync("./testData/compressed-standard/archive.zip");
     const client = createS3ClientMock(buffer, function (input) {
-      t.equal(input.VersionId, "version-123", input.Range || "HeadObject");
+      t.equal(input.VersionId, "version-123", "S3 request");
     });
     const directory = await Open.s3_v3(client, {
       Bucket: "test",
