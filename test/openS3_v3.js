@@ -5,10 +5,10 @@ import { Open } from "../index.js";
 
 const version = +process.version.replace("v", "").split(".")[0];
 
-function createS3ClientMock(buffer, checkInput) {
+function createS3ClientMock(buffer, checkInput = () => {}) {
   return {
     send: async function(command) {
-      if (checkInput) checkInput(command.input);
+      checkInput(command.input);
       if (command.constructor.name == "HeadObjectCommand") {
         return {
           ContentLength: buffer.length,
